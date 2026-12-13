@@ -25,6 +25,8 @@ export interface TripRequest {
   budget: Budget;
   interests: string[];
   notes?: string;
+  /** Language the AI should answer in */
+  language?: 'en' | 'ar';
 }
 
 export interface Activity {
@@ -57,6 +59,8 @@ export interface Trip {
   estimatedTotal: number;
   currency: string;
   createdAt: string;
+  /** 'llm:<model>' or 'mock' — set by the AI service */
+  generatedBy?: string;
 }
 
 export interface Destination {
@@ -67,5 +71,7 @@ export interface Destination {
   emoji: string;
   tags: string[];
   bestTime: string;
-  avgDailyCost: number;
+  avgDailyCost: number; // USD
+  /** Arabic version of the text fields */
+  ar?: { name: string; country: string; description: string; bestTime: string };
 }

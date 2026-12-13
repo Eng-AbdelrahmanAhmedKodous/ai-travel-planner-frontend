@@ -1,9 +1,11 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useSettings } from '../context/SettingsContext';
 
 export default function Register() {
   const { register } = useAuth();
+  const { t } = useSettings();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from ?? '/plan';
@@ -16,9 +18,9 @@ export default function Register() {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
-    if (form.name.trim().length < 2) return setError('Please enter your name');
-    if (form.password.length < 6) return setError('Password must be at least 6 characters');
-    if (form.password !== form.confirm) return setError('Passwords do not match');
+    if (form.name.trim().length < 2) return setError(t('err.name'));
+    if (form.password.length < 6) return setError(t('err.passLen'));
+    if (form.password !== form.confirm) return setError(t('err.passMatch'));
 
     setBusy(true);
     try {
@@ -34,35 +36,35 @@ export default function Register() {
   return (
     <div className="auth">
       <form className="card auth__card" onSubmit={onSubmit}>
-        <h1>Create your account</h1>
-        <p className="muted">It's free — start planning in under a minute.</p>
+        <h1>{t('auth.createTitle')}</h1>
+        <p className="muted">{t('auth.createSub')}</p>
 
         {error && <div className="alert alert--error">{error}</div>}
 
         <label className="field">
-          <span>Full name</span>
-          <input required value={form.name} onChange={set('name')} placeholder="Ahmed Mohamed" />
+          <span>{t('auth.fullName')}</span>
+          <input required value={form.name} onChange={set('name')} placeholder={t('auth.namePh')} />
         </label>
         <label className="field">
-          <span>Email</span>
-          <input type="email" required value={form.email} onChange={set('email')} placeholder="you@example.com" />
+          <span>{t('auth.email')}</span>
+          <input type="email" dir="ltr" required value={form.email} onChange={set('email')} placeholder="you@example.com" />
         </label>
         <div className="row">
           <label className="field">
-            <span>Password</span>
-            <input type="password" required value={form.password} onChange={set('password')} placeholder="Min. 6 characters" />
+            <span>{t('auth.password')}</span>
+            <input type="password" dir="ltr" required value={form.password} onChange={set('password')} placeholder={t('auth.minChars')} />
           </label>
           <label className="field">
-            <span>Confirm password</span>
-            <input type="password" required value={form.confirm} onChange={set('confirm')} />
+            <span>{t('auth.confirm')}</span>
+            <input type="password" dir="ltr" required value={form.confirm} onChange={set('confirm')} />
           </label>
         </div>
 
         <button className="btn btn--primary btn--block" disabled={busy}>
-          {busy ? 'Creating account…' : 'Sign up'}
+          {busy ? t('auth.creating') : t('auth.signup')}
         </button>
         <p className="center small">
-          Already have an account? <Link to="/login" state={{ from }} className="link">Log in</Link>
+          {t('auth.haveAccount')} <Link to="/login" state={{ from }} className="link">{t('auth.login')}</Link>
         </p>
       </form>
     </div>

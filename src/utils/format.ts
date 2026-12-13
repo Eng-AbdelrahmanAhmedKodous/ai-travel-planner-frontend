@@ -16,16 +16,9 @@ export function tripLength(start: string, end: string): number {
   return Math.round((parse(end).getTime() - parse(start).getTime()) / DAY) + 1;
 }
 
-export function formatDate(date: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) {
-  return parse(date).toLocaleDateString('en-GB', opts);
-}
-
-export function formatMoney(value: number, currency = 'USD') {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(value);
-}
-
 export function today(): string {
-  return addDays(new Date().toISOString().slice(0, 10), 0);
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 /** Deterministic gradient for a place name, used instead of photos. */
@@ -35,6 +28,6 @@ export function placeGradient(name: string): string {
   return `linear-gradient(135deg, hsl(${h} 70% 45%), hsl(${(h + 40) % 360} 75% 60%))`;
 }
 
-export function mapEmbedUrl(query: string): string {
-  return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=13&output=embed`;
+export function mapEmbedUrl(query: string, lang = 'en'): string {
+  return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=13&hl=${lang}&output=embed`;
 }

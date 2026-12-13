@@ -1,4 +1,53 @@
 {
-  "folders": [{ "path": "." }],
-  "settings": {}
+  "folders": [
+    {
+      "name": "frontend",
+      "path": "."
+    },
+    {
+      "name": "ai-service",
+      "path": "../ai-travel-planner-ai"
+    }
+  ],
+  "settings": {
+    "python.defaultInterpreterPath": "${workspaceFolder:ai-service}/.venv/Scripts/python.exe"
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "AI service (Python)",
+        "type": "node-terminal",
+        "request": "launch",
+        "command": "& .\\start-ai.bat",
+        "cwd": "${workspaceFolder:ai-service}"
+      },
+      {
+        "name": "AI tests (pytest)",
+        "type": "node-terminal",
+        "request": "launch",
+        "command": "& .\\.venv\\Scripts\\python.exe -m pytest -v",
+        "cwd": "${workspaceFolder:ai-service}"
+      },
+      {
+        "name": "AI smoke test (real AI)",
+        "type": "node-terminal",
+        "request": "launch",
+        "command": "& .\\.venv\\Scripts\\python.exe scripts\\smoke_test.py",
+        "cwd": "${workspaceFolder:ai-service}"
+      }
+    ],
+    "compounds": [
+      {
+        "name": "▶ Run everything (frontend + AI)",
+        "configurations": [
+          {
+            "folder": "frontend",
+            "name": "Run AI Travel Planner (npm run dev)"
+          },
+          "AI service (Python)"
+        ]
+      }
+    ]
+  }
 }

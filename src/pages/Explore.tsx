@@ -4,8 +4,10 @@ import type { Destination } from '../types';
 import DestinationCard from '../components/DestinationCard';
 import Loader from '../components/Loader';
 import { INTERESTS } from '../utils/constants';
+import { useSettings } from '../context/SettingsContext';
 
 export default function Explore() {
+  const { t } = useSettings();
   const [all, setAll] = useState<Destination[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -22,27 +24,26 @@ export default function Explore() {
 
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return all.filter(
-      (d) =>
-        (!s || `${d.name} ${d.country} ${d.description}`.toLowerCase().includes(s)) &&
-        (!tag || d.tags.includes(tag)),
-    );
+    return all.filter((d) => {
+      const text = `${d.name} ${d.country} ${d.description} ${d.ar?.name ?? ''} ${d.ar?.country ?? ''} ${d.ar?.description ?? ''}`.toLowerCase();
+      return (!s || text.includes(s)) && (!tag || d.tags.includes(tag));
+    });
   }, [all, q, tag]);
 
   return (
     <div className="container page">
       <div className="page__head">
-        <h1>Explore destinations</h1>
-        <p className="muted">Find inspiration, then let the AI plan the details.</p>
+        <h1>{t('explore.title')}</h1>
+        <p className="muted">{t('explore.sub')}</p>
       </div>
 
-      <input className="search" placeholder="🔍 Search by city or country…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <input className="search" placeholder={t('explore.search')} value={q} onChange={(e) => setQ(e.target.value)} />
 
       <div className="chips">
-        <button className={`chip ${!tag ? 'is-active' : ''}`} onClick={() => setTag(null)}>All</button>
+        <button className={`chip ${!tag ? 'is-active' : ''}`} onClick={() => setTag(null)}>{t('explore.all')}</button>
         {INTERESTS.map((i) => (
           <button key={i.id} className={`chip ${tag === i.id ? 'is-active' : ''}`} onClick={() => setTag(i.id)}>
-            {i.emoji} {i.label}
+            {i.emoji} {t(`interest.${i.id}`)}
           </button>
         ))}
       </div>
@@ -52,7 +53,7 @@ export default function Explore() {
       ) : error ? (
         <div className="alert alert--error">{error}</div>
       ) : shown.length === 0 ? (
-        <div className="empty">No destinations match your search.</div>
+        <div className="empty">{t('explore.none')}</div>
       ) : (
         <div className="grid grid--3">
           {shown.map((d) => <DestinationCard key={d.id} d={d} />)}

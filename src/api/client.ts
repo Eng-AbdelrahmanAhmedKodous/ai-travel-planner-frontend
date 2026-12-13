@@ -1,4 +1,6 @@
 export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api';
+/** Python AI service. When set, mock mode still uses the real AI for trip generation. */
+export const AI_URL = (import.meta.env.VITE_AI_URL ?? '').replace(/\/$/, '');
 export const USE_MOCK = (import.meta.env.VITE_USE_MOCK ?? 'true') === 'true';
 
 const TOKEN_KEY = 'atp_token';

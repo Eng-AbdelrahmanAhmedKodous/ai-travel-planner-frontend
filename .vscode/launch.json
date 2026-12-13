@@ -5,8 +5,11 @@
       "name": "Run AI Travel Planner (npm run dev)",
       "type": "node-terminal",
       "request": "launch",
-      "command": "npm.cmd run dev -- --open",
-      "cwd": "${workspaceFolder}"
+      "command": "& 'C:\\Program Files\\nodejs\\npm.cmd' run dev -- --open",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "PATH": "C:\\Program Files\\nodejs;${env:PATH}"
+      }
     }
   ]
 }

@@ -1,22 +1,27 @@
 import type { Budget } from '../types';
 
-export const INTERESTS: { id: string; label: string; emoji: string }[] = [
-  { id: 'culture', label: 'Culture', emoji: '🏛️' },
-  { id: 'history', label: 'History', emoji: '📜' },
-  { id: 'food', label: 'Food', emoji: '🍽️' },
-  { id: 'nature', label: 'Nature', emoji: '🌿' },
-  { id: 'adventure', label: 'Adventure', emoji: '🧗' },
-  { id: 'beaches', label: 'Beaches', emoji: '🏖️' },
-  { id: 'shopping', label: 'Shopping', emoji: '🛍️' },
-  { id: 'nightlife', label: 'Nightlife', emoji: '🌙' },
-  { id: 'relaxation', label: 'Relaxation', emoji: '🧘' },
+// Labels come from translations: t(`interest.${id}`) and t(`budget.${id}`)
+export const INTERESTS = [
+  { id: 'culture', emoji: '🏛️' },
+  { id: 'history', emoji: '📜' },
+  { id: 'food', emoji: '🍽️' },
+  { id: 'nature', emoji: '🌿' },
+  { id: 'adventure', emoji: '🧗' },
+  { id: 'beaches', emoji: '🏖️' },
+  { id: 'shopping', emoji: '🛍️' },
+  { id: 'nightlife', emoji: '🌙' },
+  { id: 'relaxation', emoji: '🧘' },
+] as const;
+
+export type InterestId = (typeof INTERESTS)[number]['id'];
+
+export const BUDGETS: { id: Budget; emoji: string }[] = [
+  { id: 'low', emoji: '💸' },
+  { id: 'medium', emoji: '💳' },
+  { id: 'high', emoji: '💎' },
 ];
 
-export const BUDGETS: { id: Budget; label: string; hint: string; emoji: string }[] = [
-  { id: 'low', label: 'Budget', hint: 'Hostels, street food, public transport', emoji: '💸' },
-  { id: 'medium', label: 'Moderate', hint: '3–4★ hotels, local restaurants', emoji: '💳' },
-  { id: 'high', label: 'Luxury', hint: '5★ hotels, fine dining, private tours', emoji: '💎' },
-];
-
-export const interestLabel = (id: string) => INTERESTS.find((i) => i.id === id)?.label ?? id;
 export const interestEmoji = (id: string) => INTERESTS.find((i) => i.id === id)?.emoji ?? '📍';
+
+/** Typed helper so `t(interestKey(id))` compiles for any interest id. */
+export const interestKey = (id: string) => `interest.${(INTERESTS.some((i) => i.id === id) ? id : 'culture') as InterestId}` as const;

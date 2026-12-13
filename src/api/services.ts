@@ -4,7 +4,7 @@
  *  - mock:  works offline using localStorage, so the UI can be demoed anytime
  * Switch with VITE_USE_MOCK in .env
  */
-import { USE_MOCK, delay, request, tokenStore } from './client';
+import { AI_URL, USE_MOCK, delay, request, tokenStore } from './client';
 import type { AuthResponse, Destination, Trip, TripRequest, User } from '../types';
 import { generateMockTrip } from '../mock/aiGenerator';
 import { DESTINATIONS } from '../mock/destinations';
@@ -71,13 +71,34 @@ export const authService = {
 };
 
 /* ---------- Trips (AI) ---------- */
+
+/** Calls the Python AI service directly (demo without NestJS). Returns null if it is not running. */
+async function generateWithAiService(req: TripRequest): Promise<Trip | null> {
+  if (!AI_URL) return null;
+  let res: Response;
+  try {
+    res = await fetch(`${AI_URL}/ai/generate-trip`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req),
+    });
+  } catch {
+    console.warn(`AI service not reachable at ${AI_URL} — using the offline generator`);
+    return null;
+  }
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    const detail = body.detail;
+    throw new Error(Array.isArray(detail) ? detail.map((d: { msg: string }) => d.msg).join(', ') : detail ?? `AI service error (${res.status})`);
+  }
+  return res.json();
+}
 export const tripService = {
   /** Sends the user's preferences to the AI and returns a saved itinerary. */
   async generate(req: TripRequest): Promise<Trip> {
     if (!USE_MOCK) return request('/trips/generate', { method: 'POST', body: JSON.stringify(req) });
-    await delay(1800); // feel of an AI call
     const me = currentMockUser();
-    const trip = generateMockTrip(req);
+    const trip = (await generateWithAiService(req)) ?? (await delay(1800), generateMockTrip(req));
     write(tripsKey(me.id), [trip, ...read<Trip[]>(tripsKey(me.id), [])]);
     return trip;
   },

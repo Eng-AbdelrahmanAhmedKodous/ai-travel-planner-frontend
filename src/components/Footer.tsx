@@ -1,9 +1,12 @@
+import { useSettings } from '../context/SettingsContext';
+
 export default function Footer() {
+  const { t } = useSettings();
   return (
     <footer className="footer">
       <div className="container footer__inner">
-        <p>✈️ AI Travel Planner — Graduation Project F27_704</p>
-        <p className="muted">© {new Date().getFullYear()} Computer Science Team</p>
+        <p>{t('footer.project')}</p>
+        <p className="muted">© {new Date().getFullYear()} {t('footer.team')}</p>
       </div>
     </footer>
   );
